@@ -179,6 +179,68 @@
             All three fields are converted into generator updates via stop-gradient fixed-point regression (\(\lambda_{\mathrm{stat}} = 0.004\), \(\lambda_{\mathrm{enc}} = 0.04\) by default).
           </div>
         </div>
+
+        <!-- Unified Attraction-Repulsion Table -->
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th rowspan="2">Framework</th>
+                <th rowspan="2">Field</th>
+                <th rowspan="2">State</th>
+                <th colspan="2">Attraction</th>
+                <th colspan="2">Repulsion</th>
+              </tr>
+              <tr>
+                <th>Reference</th>
+                <th>Estimator</th>
+                <th>Reference</th>
+                <th>Estimator</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>DMD</td>
+                <td>Distribution matching</td>
+                <td>\(\boldsymbol{x}_\tau\)</td>
+                <td>\(p_\tau(\cdot \mid c)\)</td>
+                <td>Teacher score</td>
+                <td>\(q_{\theta,\tau}(\cdot \mid c)\)</td>
+                <td>Auxiliary diffusion model<sup>&dagger;</sup></td>
+              </tr>
+              <tr>
+                <td>DMD / <strong style="color: var(--accent);">CAMR</strong></td>
+                <td>Teacher-derived</td>
+                <td>\(\boldsymbol{x}_\tau\)</td>
+                <td>\(p_\tau(\cdot \mid c)\)</td>
+                <td>Teacher score</td>
+                <td>\(p_\tau(\cdot)\)</td>
+                <td>Teacher score</td>
+              </tr>
+              <tr>
+                <td>Drifting models</td>
+                <td>Drifting</td>
+                <td>\(\boldsymbol{x}\)</td>
+                <td>\(p_{\mathrm{data}}(\cdot \mid c)\)</td>
+                <td>Multiple data samples</td>
+                <td>\(q_\theta(\cdot \mid c)\)</td>
+                <td>Multiple generated samples<sup>&dagger;</sup></td>
+              </tr>
+              <tr>
+                <td><strong style="color: var(--accent);">CAMR</strong></td>
+                <td>Sample-derived</td>
+                <td>\(\boldsymbol{x}\)</td>
+                <td>\(p_{\mathrm{data}}(\cdot \mid c)\)</td>
+                <td>Paired sample</td>
+                <td>\(q_\theta(\cdot)\)</td>
+                <td>Shared queue</td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="table-caption">
+            <strong>Table 1.</strong> Attractive and repulsive references and their estimators. The teacher-derived field is shared by DMD and CAMR, while CAMR introduces a sample-derived field whose generator-marginal reference is estimated using a queue shared across conditions. <sup>&dagger;</sup> marks the estimator responsible for the practical training bottleneck. State denotes where the field is evaluated: the perturbed \(\boldsymbol{x}_\tau\) or the clean output \(\boldsymbol{x}\).
+          </div>
+        </div>
       </div>
     </section>
 
@@ -353,7 +415,7 @@
             </tbody>
           </table>
           <div class="table-caption">
-            <strong>Table 1.</strong> Quantitative comparison of 4-step generation (LoRA) across three SD3 backbones. Gray rows denote multi-step base teachers excluded from ranking. <sup>&dagger;</sup> indicates baselines reproduced under our unified protocol; training hours denote total A100-80GB GPU-hours (<sup>*</sup> indicates gradient checkpointing enabled to fit in single-GPU memory). Best results are in <strong>bold</strong> and second best <u>underlined</u>.
+            <strong>Table 2.</strong> Quantitative comparison of 4-step generation (LoRA) across three SD3 backbones. Gray rows denote multi-step base teachers excluded from ranking. <sup>&dagger;</sup> indicates baselines reproduced under our unified protocol; training hours denote total A100-80GB GPU-hours (<sup>*</sup> indicates gradient checkpointing enabled to fit in single-GPU memory). Best results are in <strong>bold</strong> and second best <u>underlined</u>.
           </div>
         </div>
 
@@ -386,7 +448,7 @@
             </tbody>
           </table>
           <div class="table-caption">
-            <strong>Table 2.</strong> Full fine-tuning comparison on SD3.5 Medium using 2&times;A100-80GB GPUs with FSDP. CAMR lowers peak per-GPU memory by 26.1% and achieves a 5&times; training speedup over DMD2 while improving ImageReward and CLIP Score.
+            <strong>Table 3.</strong> Full fine-tuning comparison on SD3.5 Medium using 2&times;A100-80GB GPUs with FSDP. CAMR lowers peak per-GPU memory by 26.1% and achieves a 5&times; training speedup over DMD2 while improving ImageReward and CLIP Score.
           </div>
         </div>
       </div>
