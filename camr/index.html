@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CAMR: Text-to-Image Diffusion Distillation with Conditional Attraction and Marginal Repulsion</title>
+  <meta name="description" content="CAMR achieves superior 4-step text-to-image diffusion distillation across SD3 backbones while reducing training time by ~80% compared to DMD2, without an auxiliary score model." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
+  <link rel="stylesheet" href="./static/css/style.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous" onload="renderMathInElement(document.body, { delimiters: [{ left: '$$', right: '$$', display: true }, { left: '\\(', right: '\\)', display: false }] });"></script>
+</head>
+<body>
+  <!-- Sticky Top Bar -->
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="breadcrumb">
+        <a href="../">diff-distiller</a>
+        <span>/</span>
+        <span class="current">camr</span>
+      </div>
+      <nav class="nav-anchors" aria-label="Page sections">
+        <a href="#abstract">Abstract</a>
+        <a href="#method">Method</a>
+        <a href="#qualitative">Qualitative</a>
+        <a href="#quantitative">Quantitative</a>
+        <a href="#bibtex">BibTeX</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero -->
+    <section class="hero">
+      <div class="container">
+        <h1 class="hero-title">
+          Text-to-Image Diffusion Distillation with Conditional Attraction and Marginal Repulsion
+        </h1>
+
+        <div class="authors">
+          <span>Lu Wang<sup>1</sup></span>
+          <span>Zhenyu Zhou<sup>1</sup></span>
+          <span>Can Wang<sup>1</sup></span>
+          <span>Chun Chen<sup>1</sup></span>
+          <span>Zeyu Zheng<sup>2</sup></span>
+          <span>Defang Chen<sup>2*</sup></span>
+        </div>
+
+        <div class="affiliations">
+          <span><sup>1</sup>Zhejiang University</span>
+          <span><sup>2</sup>UC Berkeley</span>
+        </div>
+        <div class="author-note"><sup>*</sup>Corresponding author</div>
+
+        <div class="action-links">
+          <span class="btn btn-disabled" aria-disabled="true" title="arXiv preprint coming soon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+              <polyline points="14 2 14 8 20 8"></polyline>
+              <line x1="16" y1="13" x2="8" y2="13"></line>
+              <line x1="16" y1="17" x2="8" y2="17"></line>
+            </svg>
+            arXiv <span class="badge-soon">Coming Soon</span>
+          </span>
+
+          <a class="btn btn-primary" href="https://github.com/zju-pi/diff-distiller" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.57.1.78-.25.78-.55 0-.27-.01-1.17-.02-2.12-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.23-1.28-5.23-5.69 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.04 11.04 0 0 1 5.8 0c2.21-1.49 3.18-1.18 3.18-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.09 0 4.42-2.69 5.4-5.25 5.68.41.36.78 1.06.78 2.13 0 1.54-.01 2.78-.01 3.16 0 .31.21.66.79.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/>
+            </svg>
+            Code <span class="badge-soon">Coming Soon</span>
+          </a>
+
+          <a class="btn" href="#bibtex">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M10 11h-4a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v6c0 2.667-1.333 4.333-4 5"></path>
+              <path d="M19 11h-4a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v6c0 2.667-1.333 4.333-4 5"></path>
+            </svg>
+            BibTeX
+          </a>
+        </div>
+
+        <!-- Key Highlights -->
+        <div class="highlights">
+          <div class="highlight-card">
+            <div class="highlight-value">~5&times; Faster</div>
+            <div class="highlight-label">~80% Less Training Time</div>
+            <div class="highlight-desc">
+              Cuts wall-clock training time by ~80% vs. DMD2 under the same 4,000 generator updates across SD3 Medium, SD3.5 Medium, and SD3.5 Large.
+            </div>
+          </div>
+          <div class="highlight-card">
+            <div class="highlight-value">-26.1% Memory</div>
+            <div class="highlight-label">Auxiliary-Free Distillation</div>
+            <div class="highlight-desc">
+              Eliminates the auxiliary fake score network and large per-condition batches, reducing peak full fine-tuning GPU memory from 63.2 GB to 46.7 GB.
+            </div>
+          </div>
+          <div class="highlight-card">
+            <div class="highlight-value">4-Step Quality</div>
+            <div class="highlight-label">Stronger Than DMD2 on SD3</div>
+            <div class="highlight-desc">
+              Outperforms DMD2 in 4-step 1024&times;1024 generation across three SD3 backbones on both preference and text-image alignment metrics.
+            </div>
+          </div>
+        </div>
+
+        <!-- Teaser & Curve -->
+        <div class="teaser-grid">
+          <figure class="figure-card">
+            <img src="./static/images/teaser.png" alt="Overview of repulsion constructions in DMD, Drifting Models, and CAMR" />
+            <figcaption class="figure-caption">
+              <strong>(a) Overview of repulsion constructions.</strong> DMD trains an auxiliary diffusion model to estimate conditional repulsion, while drifting models require multiple generated samples under the same prompt. CAMR avoids both costs by constructing marginal repulsion.
+            </figcaption>
+          </figure>
+          <figure class="figure-card">
+            <img src="./static/images/curve_drawbench.png" alt="Performance over training wall-clock time on DrawBench" />
+            <figcaption class="figure-caption">
+              <strong>(b) Performance over training time.</strong> 4-step DMD2 vs. CAMR with SD3.5 Medium on DrawBench. CAMR consistently outperforms DMD2 at matching wall-clock times and surpasses its entire training curve.
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- Abstract -->
+    <section id="abstract" class="section section-alt">
+      <div class="container-narrow">
+        <h2 class="section-heading">Abstract</h2>
+        <p class="abstract-text">
+          Few-step text-to-image generation can be achieved by distilling a pretrained diffusion model with Distribution Matching Distillation (DMD), or by training a generator directly on data with drifting models. These methods impose distinct training requirements: DMD incurs substantial overhead from training an auxiliary diffusion model, whereas drifting models require large sets of generated samples for each condition to estimate the drifting field. Both limitations arise from estimating the evolving conditional generator distribution. To address this issue, we propose <strong>Conditional Attraction and Marginal Repulsion (CAMR)</strong>, a framework that preserves conditional attraction while defining repulsion against the marginal reference. CAMR combines a teacher-derived field formed from the conditional&ndash;unconditional score difference with a sample-derived field that repels from the evolving generator marginal, approximated using a queue shared across conditions. This formulation removes the need for auxiliary score estimation and large sample sets for each condition. Experiments on three Stable Diffusion 3 backbones demonstrate that CAMR achieves superior generation quality while reducing training time by approximately 80% compared to DMD2.
+        </p>
+      </div>
+    </section>
+
+    <!-- Method -->
+    <section id="method" class="section">
+      <div class="container">
+        <h2 class="section-heading">Method Overview</h2>
+        <p class="section-subtitle">
+          CAMR unifies distribution matching and drifting models under an attraction&ndash;repulsion lens, replacing expensive conditional generator estimation with two complementary marginal-repulsion fields.
+        </p>
+
+        <figure class="figure-card">
+          <img src="./static/images/camr_pipeline.png" alt="Training pipeline of CAMR" loading="lazy" />
+          <figcaption class="figure-caption">
+            <strong>Training pipeline of CAMR.</strong> The clean prediction from the generator is renoised to compute the loss induced by the teacher-derived field (\(\mathcal{L}_{\mathrm{T}}\), top), while its channel statistics and frozen DINOv2 encoder features are evaluated to compute the losses induced by the sample-derived field (\(\mathcal{L}_{\mathrm{stat}}\) and \(\mathcal{L}_{\mathrm{enc}}\), bottom), where detached generator features populate the cross-prompt negative queue and positive samples are extracted offline from paired real images.
+          </figcaption>
+        </figure>
+
+        <div class="method-grid">
+          <div class="method-card">
+            <h3>
+              <span class="method-pill">T-Field</span>
+              Teacher-Derived Field
+            </h3>
+            <p>
+              Formed from the pretrained teacher's conditional&ndash;unconditional score difference at perturbed diffusion states. Its repulsive reference is the teacher's prompt marginal distribution, providing strong text-conditional semantic guidance without training any auxiliary fake score network.
+            </p>
+          </div>
+          <div class="method-card">
+            <h3>
+              <span class="method-pill">S-Field</span>
+              Sample-Derived Field
+            </h3>
+            <p>
+              Anchors conditional attraction to paired real images and defines marginal repulsion via a cross-prompt FIFO queue of historical generator features. Instantiated over both <strong>channel statistics</strong> (\(\phi_{\mathrm{stat}}\), preventing color oversaturation) and <strong>frozen DINOv2 CLS features</strong> (\(\phi_{\mathrm{enc}}\), sharpening semantics and structure).
+            </p>
+          </div>
+        </div>
+
+        <div class="formula-box">
+          <div class="formula-math">
+            $$\mathcal{L}_{\mathrm{CAMR}} = \mathcal{L}_{\mathrm{T}} + \lambda_{\mathrm{stat}} \mathcal{L}_{\mathrm{stat}} + \lambda_{\mathrm{enc}} \mathcal{L}_{\mathrm{enc}}$$
+          </div>
+          <div class="formula-note">
+            All three fields are converted into generator updates via stop-gradient fixed-point regression (\(\lambda_{\mathrm{stat}} = 0.004\), \(\lambda_{\mathrm{enc}} = 0.04\) by default).
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Qualitative Results -->
+    <section id="qualitative" class="section section-alt">
+      <div class="container">
+        <h2 class="section-heading">Qualitative Results</h2>
+        <p class="section-subtitle">
+          4-step generation comparisons at 1024&times;1024 resolution using identical prompts and matched random seeds.
+        </p>
+
+        <div class="center-wrap">
+          <span class="zoom-hint">Click any figure to inspect at full resolution</span>
+        </div>
+
+        <div data-tab-group="qual">
+          <div class="tabs" role="tablist" aria-label="Qualitative figure selector">
+            <button class="tab-btn active" role="tab" aria-selected="true" data-tab-target="qual-baselines">SD3.5M vs. Baselines</button>
+            <button class="tab-btn" role="tab" aria-selected="false" data-tab-target="qual-backbones">SD3M &amp; SD3.5L</button>
+            <button class="tab-btn" role="tab" aria-selected="false" data-tab-target="qual-abl">Component Ablation</button>
+          </div>
+
+          <div id="qual-baselines" class="tab-panel active">
+            <figure class="figure-card">
+              <img src="./static/images/appendix_qual_baselines.jpg" alt="Qualitative comparison against baselines on SD3.5 Medium at 4 steps" />
+              <figcaption class="figure-caption">
+                <strong>Comparison with baselines on SD3.5 Medium.</strong> 4-step CAMR vs. the 28-step teacher and 4-step baselines (DMD2, Turbo, Decoupled DMD, and FSF-DMD) on identical prompts with matched random seeds.
+              </figcaption>
+            </figure>
+          </div>
+
+          <div id="qual-backbones" class="tab-panel">
+            <figure class="figure-card">
+              <img src="./static/images/appendix_qual_backbones.jpg" alt="Qualitative comparison on SD3 Medium and SD3.5 Large" loading="lazy" />
+              <figcaption class="figure-caption">
+                <strong>Qualitative comparison on SD3 Medium (left) and SD3.5 Large (right).</strong> 4-step CAMR vs. the 28-step teacher and 4-step DMD2 on identical prompts with matched random seeds.
+              </figcaption>
+            </figure>
+          </div>
+
+          <div id="qual-abl" class="tab-panel">
+            <figure class="figure-card">
+              <img src="./static/images/qualitative_ablation.jpg" alt="Qualitative ablation of loss components on SD3.5 Medium" loading="lazy" />
+              <figcaption class="figure-caption">
+                <strong>Ablation of loss components on SD3.5 Medium (4 steps).</strong> T-Field alone suffers from severe color oversaturation; adding S-Field (stat) restores color fidelity but leaves images soft; adding S-Field (enc) sharpens fine details and structure.
+              </figcaption>
+            </figure>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Quantitative Results -->
+    <section id="quantitative" class="section">
+      <div class="container">
+        <h2 class="section-heading">Quantitative Results &amp; Efficiency</h2>
+        <p class="section-subtitle">
+          Evaluated on 5k MS-COCO prompts (PickScore, ImageReward, CLIP Score, Color Fidelity Metric) and 3.2k HPSv2.1 prompts across four styles.
+        </p>
+
+        <figure class="figure-card">
+          <img src="./static/images/curve_coco_hps.png" alt="Quality against training wall-clock time on MS-COCO and HPSv2.1" loading="lazy" />
+          <figcaption class="figure-caption">
+            <strong>Quality vs. training wall-clock time on SD3.5 Medium.</strong> Measured on MS-COCO (PickScore, ImageReward, CLIP Score) and HPSv2.1 (average score). Each point corresponds to a checkpoint saved every 400 generator updates.
+          </figcaption>
+        </figure>
+
+        <!-- Main Results Table -->
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th rowspan="2">Method</th>
+                <th rowspan="2">NFE</th>
+                <th colspan="4">MS-COCO</th>
+                <th colspan="5">HPSv2.1</th>
+                <th rowspan="2">Train<br />Hours</th>
+              </tr>
+              <tr>
+                <th>PS</th>
+                <th>IR</th>
+                <th>CS</th>
+                <th>CFM</th>
+                <th>Anime</th>
+                <th>Concept</th>
+                <th>Paintings</th>
+                <th>Photo</th>
+                <th>Avg.</th>
+              </tr>
+            </thead>
+            <tbody>
+              <!-- SD3 Medium -->
+              <tr class="group-header"><td colspan="12">Stable Diffusion 3 Medium (1024&times;1024)</td></tr>
+              <tr class="teacher-row">
+                <td>SD3 Medium (Teacher)</td><td>28&times;2</td><td>22.54</td><td>1.019</td><td>32.18</td><td>12.82</td><td>30.67</td><td>30.05</td><td>30.31</td><td>27.76</td><td>29.70</td><td>&ndash;</td>
+              </tr>
+              <tr>
+                <td>PCM</td><td>4</td><td>22.24</td><td>0.634</td><td>30.52</td><td class="second">13.16</td><td>29.89</td><td>28.36</td><td>28.90</td><td>26.24</td><td>28.35</td><td>&ndash;</td>
+              </tr>
+              <tr>
+                <td>DMD2<sup>&dagger;</sup></td><td>4</td><td>22.31</td><td>0.930</td><td>30.54</td><td>12.39</td><td>31.46</td><td>30.52</td><td>30.98</td><td>29.35</td><td>30.58</td><td>20.5</td>
+              </tr>
+              <tr>
+                <td>Decoupled DMD<sup>&dagger;</sup></td><td>4</td><td class="best">22.44</td><td>0.913</td><td class="second">30.85</td><td>12.89</td><td>31.20</td><td>28.93</td><td>29.82</td><td>27.29</td><td>29.31</td><td>21.0</td>
+              </tr>
+              <tr>
+                <td>FSF-DMD<sup>&dagger;</sup></td><td>4</td><td>21.93</td><td>0.626</td><td>30.61</td><td class="best">13.17</td><td>29.81</td><td>28.41</td><td>29.33</td><td>25.76</td><td>28.33</td><td>13.6<sup>*</sup></td>
+              </tr>
+              <tr>
+                <td>T-Field only</td><td>4</td><td>21.77</td><td>0.908</td><td>29.76</td><td>-2.76</td><td>31.52</td><td>29.89</td><td>30.28</td><td>29.50</td><td>30.30</td><td>3.6</td>
+              </tr>
+              <tr>
+                <td>T-Field + KL</td><td>4</td><td>22.09</td><td class="second">0.978</td><td>30.10</td><td>10.24</td><td>32.48</td><td>31.16</td><td>31.35</td><td class="second">30.68</td><td class="second">31.42</td><td>3.6</td>
+              </tr>
+              <tr>
+                <td>S-Field only</td><td>4</td><td class="second">22.42</td><td>0.860</td><td class="best">31.05</td><td>13.05</td><td class="second">32.57</td><td class="second">31.72</td><td class="second">32.36</td><td>28.73</td><td>31.35</td><td>3.3</td>
+              </tr>
+              <tr class="camr-row">
+                <td>CAMR</td><td>4</td><td class="second">22.42</td><td class="best">1.021</td><td>30.74</td><td>12.74</td><td class="best">33.36</td><td class="best">32.51</td><td class="best">32.67</td><td class="best">30.72</td><td class="best">32.32</td><td>4.1</td>
+              </tr>
+
+              <!-- SD3.5 Medium -->
+              <tr class="group-header"><td colspan="12">Stable Diffusion 3.5 Medium (1024&times;1024)</td></tr>
+              <tr class="teacher-row">
+                <td>SD3.5 Medium (Teacher)</td><td>28&times;2</td><td>22.46</td><td>1.041</td><td>32.74</td><td>13.05</td><td>31.51</td><td>30.56</td><td>30.60</td><td>27.73</td><td>30.10</td><td>&ndash;</td>
+              </tr>
+              <tr>
+                <td>Turbo</td><td>4&times;2</td><td>21.91</td><td>0.580</td><td>31.24</td><td>13.00</td><td>29.31</td><td>27.16</td><td>28.04</td><td>26.10</td><td>27.65</td><td>&ndash;</td>
+              </tr>
+              <tr>
+                <td>DMD2<sup>&dagger;</sup></td><td>4</td><td>22.50</td><td>1.059</td><td>31.43</td><td>12.75</td><td>33.41</td><td>32.86</td><td>33.17</td><td>30.05</td><td>32.37</td><td>30.1</td>
+              </tr>
+              <tr>
+                <td>Decoupled DMD<sup>&dagger;</sup></td><td>4</td><td class="second">22.57</td><td>1.037</td><td>31.59</td><td class="second">13.09</td><td>33.60</td><td>32.61</td><td>32.89</td><td>29.26</td><td>32.09</td><td>30.9</td>
+              </tr>
+              <tr>
+                <td>FSF-DMD<sup>&dagger;</sup></td><td>4</td><td>21.99</td><td>0.678</td><td>31.36</td><td class="best">13.23</td><td>30.77</td><td>28.57</td><td>28.39</td><td>25.31</td><td>28.26</td><td>19.4<sup>*</sup></td>
+              </tr>
+              <tr>
+                <td>T-Field only</td><td>4</td><td>22.08</td><td>1.060</td><td>30.50</td><td>2.20</td><td>33.47</td><td>32.42</td><td>32.55</td><td class="second">30.75</td><td>32.30</td><td>5.3</td>
+              </tr>
+              <tr>
+                <td>T-Field + KL</td><td>4</td><td>22.47</td><td class="best">1.117</td><td>30.89</td><td>12.58</td><td class="best">34.44</td><td class="second">33.29</td><td class="second">33.23</td><td class="best">31.04</td><td class="second">33.00</td><td>5.2</td>
+              </tr>
+              <tr>
+                <td>S-Field only</td><td>4</td><td>22.47</td><td>0.935</td><td class="second">31.60</td><td>13.07</td><td>33.11</td><td>32.16</td><td>32.72</td><td>28.96</td><td>31.74</td><td>4.6</td>
+              </tr>
+              <tr class="camr-row">
+                <td>CAMR</td><td>4</td><td class="best">22.77</td><td class="second">1.115</td><td class="best">31.63</td><td>12.84</td><td class="second">34.43</td><td class="best">33.44</td><td class="best">33.64</td><td>30.73</td><td class="best">33.06</td><td>5.8</td>
+              </tr>
+
+              <!-- SD3.5 Large -->
+              <tr class="group-header"><td colspan="12">Stable Diffusion 3.5 Large (1024&times;1024)</td></tr>
+              <tr class="teacher-row">
+                <td>SD3.5 Large (Teacher)</td><td>28&times;2</td><td>22.59</td><td>1.043</td><td>32.52</td><td>12.99</td><td>31.67</td><td>30.20</td><td>30.05</td><td>28.99</td><td>30.23</td><td>&ndash;</td>
+              </tr>
+              <tr>
+                <td>DMD2<sup>&dagger;</sup></td><td>4</td><td>22.37</td><td>0.945</td><td>31.53</td><td>12.11</td><td>30.77</td><td>29.50</td><td>29.06</td><td>27.96</td><td>29.32</td><td>92.6</td>
+              </tr>
+              <tr>
+                <td>T-Field only</td><td>4</td><td>21.99</td><td>1.029</td><td>30.55</td><td>-5.39</td><td>32.21</td><td>30.33</td><td>30.28</td><td>29.74</td><td>30.64</td><td>16.7</td>
+              </tr>
+              <tr>
+                <td>T-Field + KL</td><td>4</td><td>22.48</td><td class="second">1.110</td><td>31.37</td><td>11.65</td><td>33.64</td><td>31.58</td><td>31.60</td><td class="second">30.42</td><td>31.81</td><td>16.7</td>
+              </tr>
+              <tr>
+                <td>S-Field only</td><td>4</td><td class="second">22.87</td><td>1.071</td><td class="second">32.08</td><td class="best">13.10</td><td class="second">33.90</td><td class="best">32.87</td><td class="best">33.14</td><td>29.59</td><td class="second">32.37</td><td>13.7</td>
+              </tr>
+              <tr class="camr-row">
+                <td>CAMR</td><td>4</td><td class="best">22.97</td><td class="best">1.172</td><td class="best">32.11</td><td class="second">12.97</td><td class="best">34.48</td><td class="second">32.70</td><td class="second">32.87</td><td class="best">30.93</td><td class="best">32.74</td><td>17.5</td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="table-caption">
+            <strong>Table 1.</strong> Quantitative comparison of 4-step generation (LoRA) across three SD3 backbones. Gray rows denote multi-step base teachers excluded from ranking. <sup>&dagger;</sup> indicates baselines reproduced under our unified protocol; training hours denote total A100-80GB GPU-hours (<sup>*</sup> indicates gradient checkpointing enabled to fit in single-GPU memory). Best results are in <strong>bold</strong> and second best <u>underlined</u>.
+          </div>
+        </div>
+
+        <!-- Full Fine-Tuning Table -->
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th rowspan="2">Method</th>
+                <th rowspan="2">Peak Mem (GB) &darr;</th>
+                <th rowspan="2">GPU-Hours &darr;</th>
+                <th colspan="4">MS-COCO</th>
+                <th>HPSv2.1</th>
+              </tr>
+              <tr>
+                <th>PS</th>
+                <th>IR</th>
+                <th>CS</th>
+                <th>CFM</th>
+                <th>Avg.</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>DMD2<sup>&dagger;</sup></td><td>63.2</td><td>77.0</td><td>22.71</td><td>1.126</td><td>31.82</td><td class="best">12.90</td><td class="best">32.90</td>
+              </tr>
+              <tr class="camr-row">
+                <td>CAMR</td><td class="best">46.7 (-26.1%)</td><td class="best">15.1 (5.1&times; faster)</td><td class="best">22.74</td><td class="best">1.197</td><td class="best">31.98</td><td>12.85</td><td>32.55</td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="table-caption">
+            <strong>Table 2.</strong> Full fine-tuning comparison on SD3.5 Medium using 2&times;A100-80GB GPUs with FSDP. CAMR lowers peak per-GPU memory by 26.1% and achieves a 5&times; training speedup over DMD2 while improving ImageReward and CLIP Score.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- BibTeX -->
+    <section id="bibtex" class="section section-alt">
+      <div class="container-narrow">
+        <h2 class="section-heading">BibTeX</h2>
+        <div class="bibtex-box">
+          <button id="copy-bibtex" class="copy-btn" type="button">Copy</button>
+          <pre><code id="bibtex-code">@article{wang2026camr,
+  title     = {Text-to-Image Diffusion Distillation with Conditional Attraction and Marginal Repulsion},
+  author    = {Wang, Lu and Zhou, Zhenyu and Wang, Can and Chen, Chun and Zheng, Zeyu and Chen, Defang},
+  journal   = {arXiv preprint},
+  year      = {2026}
+}</code></pre>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      Part of the <a href="../">diff-distiller</a> project series &middot;
+      <a href="https://github.com/zju-pi/diff-distiller" target="_blank" rel="noopener">GitHub</a>
+    </div>
+  </footer>
+
+  <!-- Lightbox Modal -->
+  <div id="lightbox" class="lightbox" role="dialog" aria-modal="true" aria-label="Full resolution figure viewer">
+    <button id="lightbox-close" class="lightbox-close" type="button" aria-label="Close viewer">&times;</button>
+    <img id="lightbox-img" class="lightbox-img" src="" alt="" />
+    <div id="lightbox-caption" class="lightbox-caption"></div>
+  </div>
+
+  <script src="./static/js/main.js"></script>
+</body>
+</html>
