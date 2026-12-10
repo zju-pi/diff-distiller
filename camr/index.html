@@ -56,17 +56,14 @@
         <div class="author-note"><sup>*</sup>Corresponding author</div>
 
         <div class="action-links">
-          <span class="btn btn-disabled" aria-disabled="true" title="arXiv preprint coming soon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-              <polyline points="14 2 14 8 20 8"></polyline>
-              <line x1="16" y1="13" x2="8" y2="13"></line>
-              <line x1="16" y1="17" x2="8" y2="17"></line>
+          <a class="btn" href="https://arxiv.org/abs/2612.14481" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" fill="currentColor" style="color: #b31b1b;" aria-hidden="true">
+              <path d="M3.842 0a1.004 1.004 0 0 0-.922.608c-.153.369-.044.627.294 1.111l6.919 8.36-1.023 1.106a1.04 1.04 0 0 0 .003 1.423l1.23 1.313-5.44 6.444c-.28.3-.453.823-.297 1.199a1.025 1.025 0 0 0 .959.635.913.913 0 0 0 .689-.34l5.783-6.126 7.49 8.005a.853.853 0 0 0 .684.26.958.958 0 0 0 .877-.615c.158-.377-.017-.75-.306-1.14L13.73 13.9l1.064-1.13a.963.963 0 0 0 .009-1.317L4.633.465S4.26.01 3.867 0zm14.341 1.842a.877.877 0 0 0-.655.242l-5.696 6.158 1.694 1.832 5.309-6.514c.325-.433.479-.66.325-1.029a1.12 1.12 0 0 0-.977-.687z"/>
             </svg>
-            arXiv <span class="badge-soon">Coming Soon</span>
-          </span>
+            arXiv
+          </a>
 
-          <a class="btn btn-primary" href="https://github.com/zju-pi/diff-distiller" target="_blank" rel="noopener">
+          <a class="btn" href="https://github.com/zju-pi/diff-distiller" target="_blank" rel="noopener">
             <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
               <path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.57.1.78-.25.78-.55 0-.27-.01-1.17-.02-2.12-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.23-1.28-5.23-5.69 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.04 11.04 0 0 1 5.8 0c2.21-1.49 3.18-1.18 3.18-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.09 0 4.42-2.69 5.4-5.25 5.68.41.36.78 1.06.78 2.13 0 1.54-.01 2.78-.01 3.16 0 .31.21.66.79.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/>
             </svg>
@@ -182,6 +179,7 @@
 
         <!-- Unified Attraction-Repulsion Table -->
         <div class="table-wrap">
+          <div class="table-scroll">
           <table>
             <thead>
               <tr>
@@ -237,6 +235,7 @@
               </tr>
             </tbody>
           </table>
+          </div>
           <div class="table-caption">
             <strong>Table 1.</strong> Attractive and repulsive references and their estimators. The teacher-derived field is shared by DMD and CAMR, while CAMR introduces a sample-derived field whose generator-marginal reference is estimated using a queue shared across conditions. <sup>&dagger;</sup> marks the estimator responsible for the practical training bottleneck. State denotes where the field is evaluated: the perturbed \(\boldsymbol{x}_\tau\) or the clean output \(\boldsymbol{x}\).
           </div>
@@ -310,6 +309,7 @@
 
         <!-- Main Results Table -->
         <div class="table-wrap">
+          <div class="table-scroll">
           <table>
             <thead>
               <tr>
@@ -333,7 +333,7 @@
             </thead>
             <tbody>
               <!-- SD3 Medium -->
-              <tr class="group-header"><td colspan="12">Stable Diffusion 3 Medium (1024&times;1024)</td></tr>
+              <tr class="group-header"><td colspan="12"><span>Stable Diffusion 3 Medium (1024&times;1024)</span></td></tr>
               <tr class="teacher-row">
                 <td>SD3 Medium (Teacher)</td><td>28&times;2</td><td>22.54</td><td>1.019</td><td>32.18</td><td>12.82</td><td>30.67</td><td>30.05</td><td>30.31</td><td>27.76</td><td>29.70</td><td>&ndash;</td>
               </tr>
@@ -363,7 +363,7 @@
               </tr>
 
               <!-- SD3.5 Medium -->
-              <tr class="group-header"><td colspan="12">Stable Diffusion 3.5 Medium (1024&times;1024)</td></tr>
+              <tr class="group-header"><td colspan="12"><span>Stable Diffusion 3.5 Medium (1024&times;1024)</span></td></tr>
               <tr class="teacher-row">
                 <td>SD3.5 Medium (Teacher)</td><td>28&times;2</td><td>22.46</td><td>1.041</td><td>32.74</td><td>13.05</td><td>31.51</td><td>30.56</td><td>30.60</td><td>27.73</td><td>30.10</td><td>&ndash;</td>
               </tr>
@@ -393,7 +393,7 @@
               </tr>
 
               <!-- SD3.5 Large -->
-              <tr class="group-header"><td colspan="12">Stable Diffusion 3.5 Large (1024&times;1024)</td></tr>
+              <tr class="group-header"><td colspan="12"><span>Stable Diffusion 3.5 Large (1024&times;1024)</span></td></tr>
               <tr class="teacher-row">
                 <td>SD3.5 Large (Teacher)</td><td>28&times;2</td><td>22.59</td><td>1.043</td><td>32.52</td><td>12.99</td><td>31.67</td><td>30.20</td><td>30.05</td><td>28.99</td><td>30.23</td><td>&ndash;</td>
               </tr>
@@ -414,6 +414,7 @@
               </tr>
             </tbody>
           </table>
+          </div>
           <div class="table-caption">
             <strong>Table 2.</strong> Quantitative comparison of 4-step generation (LoRA) across three SD3 backbones. Gray rows denote multi-step base teachers excluded from ranking. <sup>&dagger;</sup> indicates baselines reproduced under our unified protocol; training hours denote total A100-80GB GPU-hours (<sup>*</sup> indicates gradient checkpointing enabled to fit in single-GPU memory). Best results are in <strong>bold</strong> and second best <u>underlined</u>.
           </div>
@@ -421,6 +422,7 @@
 
         <!-- Full Fine-Tuning Table -->
         <div class="table-wrap">
+          <div class="table-scroll">
           <table>
             <thead>
               <tr>
@@ -447,6 +449,7 @@
               </tr>
             </tbody>
           </table>
+          </div>
           <div class="table-caption">
             <strong>Table 3.</strong> Full fine-tuning comparison on SD3.5 Medium using 2&times;A100-80GB GPUs with FSDP. CAMR lowers peak per-GPU memory by 26.1% and achieves a 5&times; training speedup over DMD2 while improving ImageReward and CLIP Score.
           </div>
@@ -463,7 +466,7 @@
           <pre><code id="bibtex-code">@article{wang2026camr,
   title     = {Text-to-Image Diffusion Distillation with Conditional Attraction and Marginal Repulsion},
   author    = {Wang, Lu and Zhou, Zhenyu and Wang, Can and Chen, Chun and Zheng, Zeyu and Chen, Defang},
-  journal   = {arXiv preprint},
+  journal   = {arXiv preprint arXiv:2612.14481},
   year      = {2026}
 }</code></pre>
         </div>
